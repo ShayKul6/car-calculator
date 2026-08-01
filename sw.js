@@ -1,5 +1,6 @@
 /* Service worker for מחשבון רכב חברה מול פרטי — offline-first PWA */
-const CACHE = "car-calc-v1";
+const VERSION = "v2";
+const CACHE = "car-calc-" + VERSION;
 const ASSETS = [
   "./",
   "./index.html",
@@ -24,9 +25,33 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// Allow the page to trigger an immediate activation of a waiting worker.
+self.addEventListener("message", (event) => {
+  if (event.data === "SKIP_WAITING") self.skipWaiting();
+});
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
+
+  // Network-first for navigations so fresh content shows when online,
+  // falling back to the cached app shell when offline.
+  if (req.mode === "navigate") {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.status === 200 && res.type === "basic") {
+            const copy = res.clone();
+            caches.open(CACHE).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((cached) => cached || caches.match("./index.html")))
+    );
+    return;
+  }
+
+  // Cache-first for static assets (offline capable).
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
@@ -39,10 +64,7 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() =>
-          // Offline navigation fallback to the cached app shell.
-          req.mode === "navigate" ? caches.match("./index.html") : undefined
-        );
+        .catch(() => undefined);
     })
   );
 });

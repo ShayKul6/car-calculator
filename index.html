@@ -220,6 +220,7 @@
       </div>
       <button class="reset" onclick="resetAll()">איפוס לברירת מחדל</button>
       <div class="note">הנתונים נשמרים בדפדפן שלך אוטומטית.</div>
+      <div class="note" id="versionLabel" style="opacity:.7;font-size:11px">גרסה v2</div>
     </div>
 
     <div class="card">
@@ -614,10 +615,65 @@ IDS.forEach(id=>document.getElementById(id).addEventListener("input", render));
 load();
 render();
 
-/* ---- PWA service worker registration ---- */
+/* ---- PWA service worker registration + smooth auto-update ---- */
+const APP_VERSION = "v2";
+(function(){ const vl=document.getElementById("versionLabel"); if(vl) vl.textContent="גרסה "+APP_VERSION; })();
+
+function showUpdateToast(){
+  try{
+    let el = document.getElementById("updateToast");
+    if(!el){
+      el = document.createElement("div");
+      el.id = "updateToast";
+      el.setAttribute("dir","rtl");
+      el.style.cssText = "position:fixed;bottom:16px;right:16px;z-index:9999;"+
+        "background:#1f4e78;color:#fff;padding:10px 16px;border-radius:10px;"+
+        "font:14px 'Segoe UI',Arial,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);"+
+        "opacity:0;transition:opacity .2s";
+      el.textContent = "מתעדכן לגרסה חדשה…";
+      document.body.appendChild(el);
+      requestAnimationFrame(()=>{ el.style.opacity = "1"; });
+    }
+  }catch(e){}
+}
+
 if("serviceWorker" in navigator){
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener("controllerchange", ()=>{
+    if(refreshing) return;
+    refreshing = true;
+    showUpdateToast();
+    setTimeout(()=>location.reload(), 1000);
+  });
+
   window.addEventListener("load", ()=>{
-    navigator.serviceWorker.register("./sw.js").catch(()=>{});
+    navigator.serviceWorker.register("./sw.js").then((registration)=>{
+      // If a worker is already waiting (update ready), activate it.
+      if(registration.waiting && navigator.serviceWorker.controller){
+        registration.waiting.postMessage("SKIP_WAITING");
+      }
+
+      registration.addEventListener("updatefound", ()=>{
+        const newWorker = registration.installing;
+        if(!newWorker) return;
+        newWorker.addEventListener("statechange", ()=>{
+          if(newWorker.state === "installed" && navigator.serviceWorker.controller){
+            // An update (not first install) is ready — activate it now.
+            newWorker.postMessage("SKIP_WAITING");
+            if(registration.waiting) registration.waiting.postMessage("SKIP_WAITING");
+          }
+        });
+      });
+
+      // Proactively check for updates when the app regains focus/visibility.
+      const checkForUpdate = ()=>{
+        if(document.visibilityState === "visible"){
+          registration.update().catch(()=>{});
+        }
+      };
+      document.addEventListener("visibilitychange", checkForUpdate);
+      window.addEventListener("focus", checkForUpdate);
+    }).catch(()=>{});
   });
 }
 </script>
