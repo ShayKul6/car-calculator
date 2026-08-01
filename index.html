@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>מחשבון רכב חברה מול רכב פרטי</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#1f4e78">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="מחשבון רכב">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#0f172a; --panel:#ffffff; --ink:#0f172a; --muted:#64748b;
+    --brand:#1f4e78; --brand2:#2f6fb0; --line:#e2e8f0;
+    --good:#16a34a; --goodbg:#dcfce7; --bad:#dc2626; --badbg:#fee2e2;
+    --accent:#f59e0b; --accentbg:#fef3c7;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; font-family:"Segoe UI",Arial,Helvetica,sans-serif;
+    background:linear-gradient(180deg,#eef2f7 0%,#e2e8f0 100%);
+    color:var(--ink); line-height:1.5;
+  }
+  header{
+    background:linear-gradient(135deg,var(--brand) 0%,var(--brand2) 100%);
+    color:#fff; padding:22px 20px; box-shadow:0 4px 14px rgba(0,0,0,.15);
+  }
+  header h1{margin:0; font-size:24px; font-weight:700}
+  header p{margin:6px 0 0; opacity:.9; font-size:14px}
+  .wrap{max-width:1200px; margin:22px auto; padding:0 16px;
+    display:grid; grid-template-columns:1fr 380px; gap:20px; align-items:start}
+  @media(max-width:900px){.wrap{grid-template-columns:1fr}}
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px;
+    padding:18px 18px 8px; margin-bottom:18px; box-shadow:0 2px 10px rgba(15,23,42,.05)}
+  .card h2{margin:0 0 14px; font-size:17px; color:var(--brand);
+    display:flex; align-items:center; gap:8px; border-bottom:2px solid var(--line); padding-bottom:10px}
+  .row{display:flex; justify-content:space-between; align-items:center; gap:12px;
+    padding:9px 0; border-bottom:1px dashed #eef1f5}
+  .row:last-child{border-bottom:none}
+  .row label{font-size:14.5px; color:#334155; flex:1}
+  .row .hint{display:block; font-size:11.5px; color:var(--muted); margin-top:2px}
+  .field{display:flex; align-items:center; gap:6px}
+  input[type=number]{width:120px; padding:8px 10px; border:1.5px solid var(--line);
+    border-radius:9px; font-size:15px; text-align:left; direction:ltr; background:#fbfdff;
+    transition:border-color .15s, box-shadow .15s}
+  input[type=number]:focus{outline:none; border-color:var(--brand2);
+    box-shadow:0 0 0 3px rgba(47,111,176,.15)}
+  .unit{font-size:13px; color:var(--muted); min-width:34px}
+  .hl input{border-color:var(--accent); background:var(--accentbg)}
+  .badge{background:var(--accentbg); color:#92400e; font-size:11px; font-weight:700;
+    padding:2px 8px; border-radius:999px; margin-inline-start:6px}
+
+  /* results panel */
+  .results{position:sticky; top:16px}
+  .verdict{border-radius:14px; padding:18px; text-align:center; margin-bottom:16px;
+    border:1px solid var(--line); background:#fff}
+  .verdict .who{font-size:22px; font-weight:800; margin:4px 0}
+  .verdict .amt{font-size:15px; color:var(--muted)}
+  .verdict.good{background:var(--goodbg); border-color:#86efac}
+  .verdict.good .who{color:var(--good)}
+  .cmp{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px}
+  .cmp .box{background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px; text-align:center}
+  .cmp .box .t{font-size:13px; color:var(--muted)}
+  .cmp .box .v{font-size:22px; font-weight:800; margin-top:4px; color:var(--brand)}
+  .cmp .box .y{font-size:12px; color:var(--muted); margin-top:2px}
+  .cmp .box.win{border-color:#86efac; background:var(--goodbg)}
+  .cmp .box.win .v{color:var(--good)}
+  .stat{display:flex; justify-content:space-between; padding:7px 0; font-size:13.5px; border-bottom:1px dashed #eef1f5}
+  .stat b{color:var(--brand)}
+  .stat.warn b{color:var(--bad)}
+  .brk{margin-top:6px}
+  .brk .stat span:first-child{color:#475569}
+  .actions{display:flex; gap:10px; margin-top:16px}
+  button{flex:1; border:none; border-radius:11px; padding:13px; font-size:15px; font-weight:700;
+    cursor:pointer; transition:transform .06s, filter .15s}
+  button:active{transform:translateY(1px)}
+  .btn-excel{background:linear-gradient(135deg,#16794a,#1f9d5f); color:#fff}
+  .btn-print{background:#eef2f7; color:#334155; border:1px solid var(--line)}
+  button:hover{filter:brightness(1.05)}
+  .reset{background:none; border:none; color:var(--muted); font-size:12.5px; cursor:pointer;
+    text-decoration:underline; padding:0; margin-top:10px; width:auto; flex:none}
+  .note{font-size:12px; color:var(--muted); margin-top:12px; text-align:center}
+  .breakeven{margin-top:14px; border-radius:12px; padding:14px; text-align:center;
+    background:linear-gradient(135deg,#1f4e78,#2f6fb0); color:#fff}
+  .breakeven .be-label{font-size:12.5px; opacity:.9}
+  .breakeven .be-year{font-size:26px; font-weight:800; margin:2px 0}
+  .breakeven .be-sub{font-size:12.5px; opacity:.92}
+  table.yearly{width:100%; border-collapse:collapse; font-size:13px}
+  table.yearly th,table.yearly td{padding:7px 6px; text-align:center; border:1px solid var(--line)}
+  table.yearly th{background:var(--brand); color:#fff; font-weight:700; font-size:12.5px}
+  table.yearly td:first-child{font-weight:700; color:var(--brand)}
+  table.yearly tr.cross{background:var(--goodbg)}
+  table.yearly tr.cross td:first-child{color:var(--good)}
+  table.yearly .neg{color:var(--bad)} table.yearly .pos{color:var(--good); font-weight:700}
+  @media print{header .actions,.actions,.reset{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🚗 מחשבון רכב חברה מול רכב פרטי</h1>
+  <p>הזן את הפרמטרים — התשובה מתעדכנת מיד. אפשר להוריד את התרחיש לאקסל.</p>
+</header>
+
+<div class="wrap">
+  <!-- INPUTS -->
+  <div>
+    <div class="card">
+      <h2>🛣️ נסועה</h2>
+      <div class="row"><label>ק״מ לכל כיוון<span class="hint">מרחק מהבית למשרד בכיוון אחד</span></label>
+        <div class="field"><input type="number" id="kmEachWay" value="110"><span class="unit">ק״מ</span></div></div>
+      <div class="row"><label>ימי משרד בשבוע</label>
+        <div class="field"><input type="number" id="officeDays" value="3"><span class="unit">ימים</span></div></div>
+      <div class="row"><label>ימי בית בשבוע<span class="hint">ללא נסיעה — לחישוב בלבד</span></label>
+        <div class="field"><input type="number" id="homeDays" value="2"><span class="unit">ימים</span></div></div>
+      <div class="row"><label>שבועות עבודה בשנה</label>
+        <div class="field"><input type="number" id="workWeeks" value="46"><span class="unit">שב׳</span></div></div>
+      <div class="row"><label>ק״מ פרטיים בשנה<span class="hint">נסיעות שאינן לעבודה</span></label>
+        <div class="field"><input type="number" id="privateKm" value="5000"><span class="unit">ק״מ</span></div></div>
+    </div>
+
+    <div class="card">
+      <h2>🚙 רכב פרטי</h2>
+      <div class="row"><label>צריכת דלק</label>
+        <div class="field"><input type="number" id="fuelKmPerLiter" value="14" step="0.1"><span class="unit">ק״מ/ל׳</span></div></div>
+      <div class="row"><label>מחיר דלק לליטר</label>
+        <div class="field"><input type="number" id="fuelPrice" value="7.3" step="0.01"><span class="unit">₪</span></div></div>
+      <div class="row"><label>ביטוח (חובה + מקיף) לשנה</label>
+        <div class="field"><input type="number" id="insuranceYear" value="4500"><span class="unit">₪</span></div></div>
+      <div class="row"><label>טיפולים לשנה</label>
+        <div class="field"><input type="number" id="maintenanceYear" value="1800"><span class="unit">₪</span></div></div>
+      <div class="row"><label>צמיגים לשנה</label>
+        <div class="field"><input type="number" id="tiresYear" value="800"><span class="unit">₪</span></div></div>
+      <div class="row"><label>תקלות לשנה</label>
+        <div class="field"><input type="number" id="repairsYear" value="1200"><span class="unit">₪</span></div></div>
+    </div>
+
+    <div class="card">
+      <h2>📅 החזקה וירידת ערך (רכב פרטי)</h2>
+      <div class="row hl"><label>מחיר מחירון <span class="badge">מחירון</span><span class="hint">מחיר קניית הרכב</span></label>
+        <div class="field"><input type="number" id="listPrice" value="150000"><span class="unit">₪</span></div></div>
+      <div class="row"><label>ירידת ערך שנתית<span class="hint">אחוז מהשווי כל שנה (יורד בהדרגה)</span></label>
+        <div class="field"><input type="number" id="depreciationRate" value="12" step="0.5"><span class="unit">%</span></div></div>
+      <div class="row hl"><label>מספר שנים להחזקה <span class="badge">מפתח</span><span class="hint">כמה שנים תחזיק את הרכב לפני מכירה</span></label>
+        <div class="field"><input type="number" id="holdYears" value="5"><span class="unit">שנים</span></div></div>
+      <div class="row"><label>ריבית מימון שנתית<span class="hint">אם קונים בהלוואה. 0 אם במזומן</span></label>
+        <div class="field"><input type="number" id="financeRate" value="0" step="0.1"><span class="unit">%</span></div></div>
+      <div class="row"><label>רכב חברה מתחלף כל<span class="hint">להשוואה בלבד — אין ערך שיורי</span></label>
+        <div class="field"><input type="number" id="companyReplaceYears" value="3"><span class="unit">שנים</span></div></div>
+    </div>
+
+    <div class="card">
+      <h2>🏢 רכב חברה <span style="font-size:12px;font-weight:400;color:var(--muted)">(מודל הפרשי ברוטו)</span></h2>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:8px 10px">
+        מחיר הרכב יורד מהברוטו ⟵ ברוטו חדש נמוך יותר ⟵ ממנו יורדים מס הכנסה והפרשות פנסיה. לכן העלות האמיתית כוללת גם <b>אובדן פנסיה</b>.</div>
+      <div class="row hl"><label>מחיר הרכב שיורד מהברוטו (חודשי) <span class="badge">מפתח</span><span class="hint">הסכום שמנוכה מהברוטו עבור הרכב</span></label>
+        <div class="field"><input type="number" id="grossCarDeduction" value="3000"><span class="unit">₪</span></div></div>
+      <div class="row"><label>שווי שימוש חודשי<span class="hint">הערך שמתווסף להכנסה החייבת במס</span></label>
+        <div class="field"><input type="number" id="usageValue" value="3500"><span class="unit">₪</span></div></div>
+      <div class="row"><label>מס שולי<span class="hint">מס הכנסה + ביטוח לאומי על השוליים</span></label>
+        <div class="field"><input type="number" id="marginalTax" value="47"><span class="unit">%</span></div></div>
+      <div class="row"><label>הפרשה פנסיונית — עובד<span class="hint">אחוז מהברוטו</span></label>
+        <div class="field"><input type="number" id="pensionEmployee" value="6" step="0.1"><span class="unit">%</span></div></div>
+      <div class="row"><label>הפרשה פנסיונית — מעביד<span class="hint">תגמולים + פיצויים (כ־14.83%)</span></label>
+        <div class="field"><input type="number" id="pensionEmployer" value="14.83" step="0.01"><span class="unit">%</span></div></div>
+      <div class="row"><label>מגבלת ק״מ שנתית</label>
+        <div class="field"><input type="number" id="companyKmLimit" value="30000"><span class="unit">ק״מ</span></div></div>
+      <div class="row hl"><label>עלות לק״מ חריגה <span class="badge">קריטי</span><span class="hint">מה שמשלמים על כל ק״מ מעל המגבלה</span></label>
+        <div class="field"><input type="number" id="costPerExcessKm" value="0.70" step="0.01"><span class="unit">₪</span></div></div>
+      <div class="row"><label>קנס שבירת חוזה</label>
+        <div class="field"><input type="number" id="breakPenalty" value="0"><span class="unit">₪</span></div></div>
+      <div class="row"><label>חודשים לפריסת הקנס</label>
+        <div class="field"><input type="number" id="penaltyMonths" value="36"><span class="unit">חוד׳</span></div></div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div class="results">
+    <div class="card">
+      <div class="verdict good" id="verdict">
+        <div class="amt">האפשרות המשתלמת יותר</div>
+        <div class="who" id="who">—</div>
+        <div class="amt" id="savings">—</div>
+      </div>
+
+      <div class="cmp">
+        <div class="box" id="boxPrivate">
+          <div class="t">רכב פרטי</div>
+          <div class="v" id="privateMonthly">—</div>
+          <div class="y" id="privateYear">לחודש</div>
+        </div>
+        <div class="box" id="boxCompany">
+          <div class="t">רכב חברה</div>
+          <div class="v" id="companyMonthly">—</div>
+          <div class="y" id="companyYear">לחודש</div>
+        </div>
+      </div>
+
+      <div class="breakeven" id="breakevenBanner">
+        <div class="be-label">שנת האיזון — מתי הפרטי מתחיל להשתלם</div>
+        <div class="be-year" id="breakevenYear">—</div>
+        <div class="be-sub" id="breakevenSub">—</div>
+      </div>
+
+      <div class="brk">
+        <div class="stat"><span>נסועה שנתית</span><b id="annualKm">—</b></div>
+        <div class="stat"><span>נסועה חודשית</span><b id="monthlyKm">—</b></div>
+        <div class="stat" id="excessRow"><span>חריגה ממגבלת רכב החברה</span><b id="excessKm">—</b></div>
+        <div class="stat"><span>שווי הרכב הפרטי בסוף התקופה</span><b id="residual">—</b></div>
+        <div class="stat"><span>ירידת ערך ממוצעת לשנה</span><b id="avgDep">—</b></div>
+      </div>
+
+      <div class="actions">
+        <button class="btn-excel" onclick="downloadExcel()">⬇️ הורדת אקסל</button>
+        <button class="btn-print" onclick="window.print()">🖨️ הדפסה / PDF</button>
+      </div>
+      <button class="reset" onclick="resetAll()">איפוס לברירת מחדל</button>
+      <div class="note">הנתונים נשמרים בדפדפן שלך אוטומטית.</div>
+    </div>
+
+    <div class="card">
+      <h2>🔎 פירוט חודשי</h2>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:6px">רכב פרטי</div>
+      <div class="stat"><span>דלק</span><b id="pFuel">—</b></div>
+      <div class="stat"><span>ביטוח</span><b id="pInsurance">—</b></div>
+      <div class="stat"><span>טיפולים</span><b id="pMaintenance">—</b></div>
+      <div class="stat"><span>צמיגים</span><b id="pTires">—</b></div>
+      <div class="stat"><span>תקלות</span><b id="pRepairs">—</b></div>
+      <div class="stat"><span>ירידת ערך</span><b id="pDepreciation">—</b></div>
+      <div class="stat"><span>מימון</span><b id="pFinance">—</b></div>
+      <div style="font-size:13px;color:var(--muted);margin:10px 0 6px">רכב חברה</div>
+      <div class="stat"><span>ירידת נטו מהברוטו (אחרי מס+פנסיה)</span><b id="cNetGross">—</b></div>
+      <div class="stat"><span>אובדן הפרשות פנסיה (עובד+מעביד)</span><b id="cPensionLoss">—</b></div>
+      <div class="stat"><span>מס על שווי שימוש</span><b id="cUsage">—</b></div>
+      <div class="stat"><span>עלות חריגת ק״מ</span><b id="cExcess">—</b></div>
+      <div class="stat"><span>קנס שבירת חוזה (מפורס)</span><b id="cPenalty">—</b></div>
+    </div>
+
+    <div class="card">
+      <h2>📈 עלות מצטברת לפי שנים</h2>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:8px">
+        עלות נטו מצטברת אם היית מוכר את הפרטי בסוף כל שנה (בניכוי שוויו). הרכב החברה — הכל הוצאה, ללא ערך שיורי.</div>
+      <table class="yearly" id="yearlyTable">
+        <thead><tr><th>שנה</th><th>פרטי (מצטבר)</th><th>חברה (מצטבר)</th><th>הפרש</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="./vendor/exceljs.min.js"></script>
+<script>
+const IDS = ["kmEachWay","officeDays","homeDays","workWeeks","privateKm",
+  "fuelKmPerLiter","fuelPrice","insuranceYear","maintenanceYear","tiresYear","repairsYear",
+  "listPrice","depreciationRate","holdYears","financeRate","companyReplaceYears",
+  "grossCarDeduction","usageValue","marginalTax","pensionEmployee","pensionEmployer",
+  "companyKmLimit","costPerExcessKm","breakPenalty","penaltyMonths"];
+const DEFAULTS = {};
+IDS.forEach(id=>DEFAULTS[id]=document.getElementById(id).value);
+
+const nis = n => (isFinite(n)?Math.round(n):0).toLocaleString("he-IL")+" ₪";
+const km  = n => (isFinite(n)?Math.round(n):0).toLocaleString("he-IL")+" ק״מ";
+const val = id => { const v=parseFloat(document.getElementById(id).value); return isFinite(v)?v:0; };
+
+function calc(){
+  const kmEachWay=val("kmEachWay"), officeDays=val("officeDays"), workWeeks=val("workWeeks"),
+        privateKm=val("privateKm"), fuelKmPerLiter=val("fuelKmPerLiter"), fuelPrice=val("fuelPrice");
+
+  const commuteKm = kmEachWay*2*officeDays*workWeeks;
+  const annualKm  = commuteKm + privateKm;
+
+  // ---- רכב פרטי ----
+  // עלויות שוטפות (שנתי)
+  const fuelYear = fuelKmPerLiter>0 ? (annualKm/fuelKmPerLiter)*fuelPrice : 0;
+  const runningYear = fuelYear + val("insuranceYear") + val("maintenanceYear")
+                    + val("tiresYear") + val("repairsYear");
+
+  // הון: מחירון, ירידת ערך יורדת, שנות החזקה
+  const P = val("listPrice");
+  const d = val("depreciationRate")/100;
+  const N = Math.max(1, Math.round(val("holdYears")));
+  const financeR = val("financeRate")/100;
+  const residualAt = t => P*Math.pow(1-d, t);
+  const residualN = residualAt(N);
+  const totalDep = P - residualN;
+  const avgDepYear = totalDep / N;
+  // ריבית מימון משוערת: על יתרה ממוצעת (חצי מהמחיר) לאורך תקופת ההחזקה
+  const financeYear = P * financeR * 0.5;
+
+  const privateYearAvg = runningYear + avgDepYear + financeYear;
+  const privateMonthly = privateYearAvg/12;
+  // פירוט חודשי (ממוצע לאורך תקופת ההחזקה)
+  const pFuel=fuelYear/12, pInsurance=val("insuranceYear")/12, pMaintenance=val("maintenanceYear")/12,
+        pTires=val("tiresYear")/12, pRepairs=val("repairsYear")/12,
+        pDepreciation=avgDepYear/12, pFinance=financeYear/12;
+
+  // ---- רכב חברה (מודל הפרשי ברוטו) ----
+  const D  = val("grossCarDeduction");        // מחיר הרכב שיורד מהברוטו (חודשי)
+  const S  = val("usageValue");               // שווי שימוש
+  const t  = val("marginalTax")/100;          // מס שולי
+  const pe = val("pensionEmployee")/100;      // פנסיה עובד
+  const pr = val("pensionEmployer")/100;      // פנסיה מעביד
+  // הברוטו יורד ב-D: מפסידים את הנטו שהיה נשאר (אחרי פנסיית עובד ומס)...
+  const cNetGross = D*(1-pe)*(1-t);
+  // ...ומפסידים את הפרשות הפנסיה (עובד+מעביד) על אותו D
+  const cPensionLoss = D*(pe+pr);
+  // מס על שווי השימוש שמתווסף להכנסה החייבת
+  const cUsage = S*t;
+  const excessKm = Math.max(0, annualKm - val("companyKmLimit"));
+  const cExcess = excessKm*val("costPerExcessKm")/12;
+  const pm = val("penaltyMonths");
+  const cPenalty = pm>0 ? val("breakPenalty")/pm : 0;
+  const companyMonthly = cUsage+cNetGross+cPensionLoss+cExcess+cPenalty;
+  const companyYear = companyMonthly*12;
+
+  // ---- ניתוח לפי שנים (עלות נטו מצטברת אם מוכרים בסוף כל שנה) ----
+  const maxYears = Math.max(N, 10);
+  const yearly = [];
+  let breakevenYear = null;
+  for(let t=1; t<=maxYears; t++){
+    const priv = runningYear*t + (P - residualAt(t)) + financeYear*t; // ניכוי הערך השיורי שנשאר בידך
+    const comp = companyYear*t;                                        // הכל הוצאה
+    const diff = comp - priv;                                          // חיובי = הפרטי זול יותר
+    if(breakevenYear===null && diff>=0) breakevenYear = t;
+    yearly.push({year:t, priv, comp, diff});
+  }
+
+  return {commuteKm,annualKm,excessKm,
+    pFuel,pInsurance,pMaintenance,pTires,pRepairs,pDepreciation,pFinance,privateMonthly,
+    cUsage,cNetGross,cPensionLoss,cExcess,cPenalty,companyMonthly,
+    listPrice:P, residualN, totalDep, avgDepYear, holdYears:N, yearly, breakevenYear};
+}
+
+function render(){
+  const r = calc();
+  const set=(id,v)=>document.getElementById(id).textContent=v;
+
+  set("privateMonthly", nis(r.privateMonthly));
+  set("companyMonthly", nis(r.companyMonthly));
+  set("privateYear", nis(r.privateMonthly*12)+" לשנה");
+  set("companyYear", nis(r.companyMonthly*12)+" לשנה");
+
+  set("annualKm", km(r.annualKm));
+  set("monthlyKm", km(r.annualKm/12));
+  set("excessKm", r.excessKm>0 ? km(r.excessKm) : "אין חריגה");
+  document.getElementById("excessRow").classList.toggle("warn", r.excessKm>0);
+  set("residual", nis(r.residualN)+" (אחרי "+r.holdYears+" שנים)");
+  set("avgDep", nis(r.avgDepYear));
+
+  // באנר שנת איזון
+  const replace = val("companyReplaceYears");
+  if(r.breakevenYear){
+    set("breakevenYear", r.breakevenYear + (r.breakevenYear===1?" שנה":" שנים"));
+    set("breakevenSub", "מהחזקה של "+r.breakevenYear+" שנים ומעלה — הרכב הפרטי משתלם יותר מרכב חברה (שמתחלף כל "+replace+" שנים)");
+  }else{
+    set("breakevenYear", "מעל "+r.yearly.length+" שנים");
+    set("breakevenSub", "בטווח שנבדק, רכב החברה עדיין זול יותר — נסה להאריך את שנות ההחזקה או לשנות הנחות");
+  }
+
+  // טבלת שנים
+  const tb = document.querySelector("#yearlyTable tbody");
+  tb.innerHTML = r.yearly.map(row=>{
+    const cls = (r.breakevenYear && row.year===r.breakevenYear) ? ' class="cross"' : '';
+    const dcls = row.diff>=0 ? 'pos' : 'neg';
+    const dtxt = (row.diff>=0?'+':'−')+nis(Math.abs(row.diff)).replace(' ₪','')+' ₪';
+    return `<tr${cls}><td>${row.year}</td><td>${nis(row.priv)}</td><td>${nis(row.comp)}</td><td class="${dcls}">${dtxt}</td></tr>`;
+  }).join("");
+
+  ["pFuel","pInsurance","pMaintenance","pTires","pRepairs","pDepreciation","pFinance",
+   "cNetGross","cPensionLoss","cUsage","cExcess","cPenalty"].forEach(k=>set(k,nis(r[k])));
+
+  const diff = r.companyMonthly - r.privateMonthly;
+  const companyCheaper = diff < 0;
+  const who = Math.abs(diff)<1 ? "שקול — כמעט זהה" : (companyCheaper ? "רכב חברה" : "רכב פרטי");
+  set("who", who);
+  set("savings", Math.abs(diff)<1 ? "אין הפרש משמעותי" :
+      "חיסכון של "+nis(Math.abs(diff))+" בחודש · "+nis(Math.abs(diff)*12)+" בשנה");
+
+  document.getElementById("boxCompany").classList.toggle("win", companyCheaper && Math.abs(diff)>=1);
+  document.getElementById("boxPrivate").classList.toggle("win", !companyCheaper && Math.abs(diff)>=1);
+
+  save();
+}
+
+const STORE_KEY = "carCalc_v3";
+function save(){ const o={}; IDS.forEach(id=>o[id]=document.getElementById(id).value);
+  localStorage.setItem(STORE_KEY, JSON.stringify(o)); }
+function load(){ try{ const o=JSON.parse(localStorage.getItem(STORE_KEY)||"{}");
+  IDS.forEach(id=>{ if(o[id]!==undefined) document.getElementById(id).value=o[id]; }); }catch(e){} }
+function resetAll(){ IDS.forEach(id=>document.getElementById(id).value=DEFAULTS[id]);
+  localStorage.removeItem(STORE_KEY); render(); }
+
+function payload(){
+  const inputs={}; IDS.forEach(id=>inputs[id]=val(id));
+  return {inputs, results: calc()};
+}
+
+/* ---- ExcelJS client-side export (mirrors excel_export.py) ---- */
+const XL_NIS  = '#,##0 "₪"';
+const XL_NIS2 = '#,##0.00 "₪"';
+const XL_KM   = '#,##0 "ק""מ"';
+const BRAND = 'FF1F4E78';
+const HEADER_FILL  = {type:'pattern', pattern:'solid', fgColor:{argb:BRAND}};
+const SECTION_FILL = {type:'pattern', pattern:'solid', fgColor:{argb:'FFDDEBF7'}};
+const GOOD_FILL    = {type:'pattern', pattern:'solid', fgColor:{argb:'FFC6EFCE'}};
+const BAD_FILL     = {type:'pattern', pattern:'solid', fgColor:{argb:'FFFFC7CE'}};
+const THIN   = {style:'thin', color:{argb:'FFBFBFBF'}};
+const BORDER = {top:THIN, left:THIN, bottom:THIN, right:THIN};
+const RIGHT  = {horizontal:'right', vertical:'middle'};
+const CENTER = {horizontal:'center', vertical:'middle'};
+const TITLE_FONT = {bold:true, size:16, color:{argb:BRAND}};
+
+const XL_INPUT_ROWS = [
+  ["ק״מ לכל כיוון","kmEachWay",XL_KM],
+  ["ימי משרד בשבוע","officeDays",null],
+  ["ימי בית בשבוע","homeDays",null],
+  ["שבועות עבודה בשנה","workWeeks",null],
+  ["ק״מ פרטיים בשנה","privateKm",XL_KM],
+  ["צריכת דלק (ק״מ לליטר)","fuelKmPerLiter",null],
+  ["מחיר דלק לליטר","fuelPrice",XL_NIS2],
+  ["ביטוח לשנה","insuranceYear",XL_NIS],
+  ["טיפולים לשנה","maintenanceYear",XL_NIS],
+  ["צמיגים לשנה","tiresYear",XL_NIS],
+  ["תקלות לשנה","repairsYear",XL_NIS],
+  ["מחיר מחירון (רכב פרטי)","listPrice",XL_NIS],
+  ["ירידת ערך שנתית (%)","depreciationRate",null],
+  ["מספר שנים להחזקה","holdYears",null],
+  ["ריבית מימון שנתית (%)","financeRate",null],
+  ["רכב חברה מתחלף כל (שנים)","companyReplaceYears",null],
+  ["מחיר הרכב שיורד מהברוטו (חודשי)","grossCarDeduction",XL_NIS],
+  ["שווי שימוש חודשי","usageValue",XL_NIS],
+  ["מס שולי (%)","marginalTax",null],
+  ["הפרשה פנסיונית — עובד (%)","pensionEmployee",null],
+  ["הפרשה פנסיונית — מעביד (%)","pensionEmployer",null],
+  ["מגבלת ק״מ שנתית לרכב חברה","companyKmLimit",XL_KM],
+  ["עלות לק״מ חריגה","costPerExcessKm",XL_NIS2],
+  ["קנס שבירת חוזה","breakPenalty",XL_NIS],
+  ["חודשים לפריסת הקנס","penaltyMonths",null],
+];
+
+function xlNum(o,k){ const v=Number(o && o[k]); return isFinite(v)?v:0; }
+
+function xlRow(ws, r, label, value, numFmt, bold, fill){
+  const c1 = ws.getRow(r).getCell(1);
+  const c2 = ws.getRow(r).getCell(2);
+  c1.value = label;
+  c2.value = value;
+  c1.alignment = RIGHT; c2.alignment = RIGHT;
+  c1.border = BORDER;   c2.border = BORDER;
+  if(numFmt) c2.numFmt = numFmt;
+  if(bold){ c1.font = {bold:true}; c2.font = {bold:true}; }
+  if(fill){ c1.fill = fill; c2.fill = fill; }
+  return r + 1;
+}
+
+function xlSection(ws, r, title){
+  [1,2].forEach(col=>{
+    const c = ws.getRow(r).getCell(col);
+    c.value = col===1 ? title : null;
+    c.fill = SECTION_FILL;
+    c.font = {bold:true, size:11, color:{argb:BRAND}};
+    c.alignment = RIGHT;
+    c.border = BORDER;
+  });
+  return r + 1;
+}
+
+function xlTitle(ws, addr, text){
+  ws.mergeCells(addr);
+  const c = ws.getCell(addr.split(':')[0]);
+  c.value = text;
+  c.font = TITLE_FONT;
+  c.alignment = CENTER;
+}
+
+function buildWorkbook(data){
+  const inp = data.inputs || {};
+  const res = data.results || {};
+  const wb = new ExcelJS.Workbook();
+  wb.creator = "מחשבון רכב חברה מול פרטי";
+
+  // ---------- גיליון סיכום ----------
+  const ws = wb.addWorksheet("סיכום");
+  ws.views = [{rightToLeft:true, showGridLines:true}];
+  ws.getColumn(1).width = 42; ws.getColumn(2).width = 22;
+  xlTitle(ws, "A1:B1", "השוואת רכב חברה מול רכב פרטי");
+  let r = 3;
+
+  r = xlSection(ws, r, "עלות חודשית");
+  r = xlRow(ws, r, "רכב פרטי — עלות חודשית", xlNum(res,"privateMonthly"), XL_NIS, true);
+  r = xlRow(ws, r, "רכב חברה — עלות חודשית", xlNum(res,"companyMonthly"), XL_NIS, true);
+
+  const diff = xlNum(res,"companyMonthly") - xlNum(res,"privateMonthly");
+  const cheaper = diff < 0 ? "רכב חברה" : "רכב פרטי";
+  const cheaperFill = diff !== 0 ? GOOD_FILL : null;
+  r = xlRow(ws, r, "הפרש חודשי (חברה פחות פרטי)", diff, XL_NIS, true);
+  r = xlRow(ws, r, "האפשרות הזולה יותר", cheaper, null, true, cheaperFill);
+  r += 1;
+
+  r = xlSection(ws, r, "עלות שנתית");
+  r = xlRow(ws, r, "רכב פרטי — עלות שנתית", xlNum(res,"privateMonthly")*12, XL_NIS);
+  r = xlRow(ws, r, "רכב חברה — עלות שנתית", xlNum(res,"companyMonthly")*12, XL_NIS);
+  r += 1;
+
+  r = xlSection(ws, r, "נסועה");
+  r = xlRow(ws, r, "נסועה שנתית", xlNum(res,"annualKm"), XL_KM);
+  r = xlRow(ws, r, "נסועה חודשית", xlNum(res,"annualKm")/12, XL_KM);
+  r = xlRow(ws, r, "חריגה ממגבלת רכב החברה (שנתי)", xlNum(res,"excessKm"), XL_KM,
+            false, xlNum(res,"excessKm")>0 ? BAD_FILL : null);
+  r += 1;
+
+  r = xlSection(ws, r, "החזקה וירידת ערך (רכב פרטי)");
+  r = xlRow(ws, r, "שנות החזקה", xlNum(res,"holdYears"), null, true);
+  r = xlRow(ws, r, "שווי הרכב בסוף התקופה (ערך שיורי)", xlNum(res,"residualN"), XL_NIS);
+  r = xlRow(ws, r, "ירידת ערך כוללת בתקופה", xlNum(res,"totalDep"), XL_NIS);
+  r = xlRow(ws, r, "ירידת ערך ממוצעת לשנה", xlNum(res,"avgDepYear"), XL_NIS);
+  const be = res.breakevenYear;
+  const beTxt = be ? (Math.round(be) + " שנים") : "מעל טווח הבדיקה";
+  r = xlRow(ws, r, "שנת האיזון (מתי הפרטי משתלם)", beTxt, null, true, be ? GOOD_FILL : BAD_FILL);
+
+  // ---------- גיליון פרטי ----------
+  const wp = wb.addWorksheet("רכב פרטי");
+  wp.views = [{rightToLeft:true, showGridLines:true}];
+  wp.getColumn(1).width = 42; wp.getColumn(2).width = 22;
+  xlTitle(wp, "A1:B1", "פירוט עלויות רכב פרטי (חודשי)");
+  r = 3;
+  [["דלק","pFuel"],
+   ["ביטוח","pInsurance"],
+   ["טיפולים","pMaintenance"],
+   ["צמיגים","pTires"],
+   ["תקלות","pRepairs"],
+   ["ירידת ערך (ממוצע חודשי)","pDepreciation"],
+   ["מימון / ריבית (חודשי)","pFinance"]].forEach(([label,key])=>{
+     r = xlRow(wp, r, label, xlNum(res,key), XL_NIS);
+   });
+  r = xlRow(wp, r, "סה״כ חודשי", xlNum(res,"privateMonthly"), XL_NIS, true, SECTION_FILL);
+
+  // ---------- גיליון חברה ----------
+  const wc = wb.addWorksheet("רכב חברה");
+  wc.views = [{rightToLeft:true, showGridLines:true}];
+  wc.getColumn(1).width = 42; wc.getColumn(2).width = 22;
+  xlTitle(wc, "A1:B1", "פירוט עלויות רכב חברה (חודשי)");
+  r = 3;
+  [["ירידת נטו מהברוטו (אחרי מס+פנסיה)","cNetGross"],
+   ["אובדן הפרשות פנסיה (עובד+מעביד)","cPensionLoss"],
+   ["מס על שווי שימוש","cUsage"],
+   ["עלות חריגת ק״מ (חודשי)","cExcess"],
+   ["קנס שבירת חוזה (מפורס חודשי)","cPenalty"]].forEach(([label,key])=>{
+     r = xlRow(wc, r, label, xlNum(res,key), XL_NIS);
+   });
+  r = xlRow(wc, r, "סה״כ חודשי", xlNum(res,"companyMonthly"), XL_NIS, true, SECTION_FILL);
+
+  // ---------- גיליון ניתוח לפי שנים ----------
+  const wy = wb.addWorksheet("ניתוח לפי שנים");
+  wy.views = [{rightToLeft:true, showGridLines:true}];
+  [10,22,22,22].forEach((w,i)=>{ wy.getColumn(i+1).width = w; });
+  xlTitle(wy, "A1:D1", "עלות נטו מצטברת לפי שנות החזקה");
+  const headers = ["שנה","רכב פרטי (מצטבר)","רכב חברה (מצטבר)","הפרש (חברה−פרטי)"];
+  headers.forEach((h,i)=>{
+    const c = wy.getRow(3).getCell(i+1);
+    c.value = h; c.fill = HEADER_FILL;
+    c.font = {bold:true, color:{argb:'FFFFFFFF'}, size:12};
+    c.alignment = CENTER; c.border = BORDER;
+  });
+  let rr = 4;
+  (res.yearly || []).forEach(row=>{
+    const yr = Math.round(Number(row.year) || 0);
+    const cross = be && yr === Math.round(be);
+    const vals = [yr, xlNum(row,"priv"), xlNum(row,"comp"), xlNum(row,"diff")];
+    vals.forEach((v,i)=>{
+      const c = wy.getRow(rr).getCell(i+1);
+      c.value = v;
+      c.alignment = i===0 ? CENTER : RIGHT;
+      c.border = BORDER;
+      if(i>0) c.numFmt = XL_NIS;
+      if(cross){ c.fill = GOOD_FILL; c.font = {bold:true}; }
+    });
+    rr += 1;
+  });
+
+  // ---------- גיליון פרמטרים ----------
+  const wi = wb.addWorksheet("פרמטרים");
+  wi.views = [{rightToLeft:true, showGridLines:true}];
+  wi.getColumn(1).width = 44; wi.getColumn(2).width = 22;
+  xlTitle(wi, "A1:B1", "פרמטרים שהוזנו");
+  r = 3;
+  XL_INPUT_ROWS.forEach(([label,key,fmt])=>{
+    r = xlRow(wi, r, label, xlNum(inp,key), fmt);
+  });
+
+  return wb;
+}
+
+async function downloadExcel(){
+  try{
+    if(typeof ExcelJS === "undefined") throw new Error("ספריית האקסל לא נטענה");
+    const wb = buildWorkbook(payload());
+    const buf = await wb.xlsx.writeBuffer();
+    const blob = new Blob([buf],
+      {type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "השוואת_רכב_חברה_מול_פרטי.xlsx";
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  }catch(e){ alert("שגיאה ביצירת האקסל: "+e.message); }
+}
+
+IDS.forEach(id=>document.getElementById(id).addEventListener("input", render));
+load();
+render();
+
+/* ---- PWA service worker registration ---- */
+if("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>

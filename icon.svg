@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2f6fb0"/>
+      <stop offset="1" stop-color="#1f4e78"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+
+  <!-- Calculator body -->
+  <rect x="96" y="70" width="150" height="372" rx="24" fill="#ffffff"/>
+  <rect x="116" y="94" width="110" height="60" rx="10" fill="#1f4e78"/>
+  <g fill="#2f6fb0">
+    <rect x="116" y="178" width="28" height="28" rx="6"/>
+    <rect x="157" y="178" width="28" height="28" rx="6"/>
+    <rect x="198" y="178" width="28" height="28" rx="6"/>
+    <rect x="116" y="220" width="28" height="28" rx="6"/>
+    <rect x="157" y="220" width="28" height="28" rx="6"/>
+    <rect x="198" y="220" width="28" height="28" rx="6"/>
+    <rect x="116" y="262" width="28" height="28" rx="6"/>
+    <rect x="157" y="262" width="28" height="28" rx="6"/>
+    <rect x="198" y="262" width="28" height="28" rx="6"/>
+  </g>
+  <rect x="116" y="304" width="110" height="118" rx="10" fill="#16a34a"/>
+  <text x="171" y="384" font-family="Arial, Helvetica, sans-serif" font-size="72" font-weight="700" fill="#ffffff" text-anchor="middle">&#8362;</text>
+
+  <!-- Car -->
+  <g transform="translate(250,250)">
+    <path d="M18 96 L36 44 C41 28 55 20 72 20 L176 20 C193 20 207 28 212 44 L230 96 L242 96 C252 96 260 104 260 114 L260 150 C260 160 252 168 242 168 L226 168 C226 186 211 200 194 200 C177 200 162 186 162 168 L86 168 C86 186 71 200 54 200 C37 200 22 186 22 168 L14 168 C4 168 -4 160 -4 150 L-4 114 C-4 104 4 96 14 96 Z" fill="#ffffff"/>
+    <path d="M52 92 L64 52 C66 44 73 40 82 40 L166 40 C175 40 182 44 184 52 L196 92 Z" fill="#2f6fb0"/>
+    <circle cx="54" cy="168" r="22" fill="#1f4e78"/>
+    <circle cx="54" cy="168" r="10" fill="#ffffff"/>
+    <circle cx="194" cy="168" r="22" fill="#1f4e78"/>
+    <circle cx="194" cy="168" r="10" fill="#ffffff"/>
+  </g>
+</svg>
