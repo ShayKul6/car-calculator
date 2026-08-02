@@ -110,7 +110,7 @@
   <!-- INPUTS -->
   <div>
     <div class="card">
-      <h2>🛣️ נסועה</h2>
+      <h2>🛣️ נסיעה</h2>
       <div class="row"><label>ק״מ לכל כיוון<span class="hint">מרחק מהבית למשרד בכיוון אחד</span></label>
         <div class="field"><input type="number" id="kmEachWay" value="110"><span class="unit">ק״מ</span></div></div>
       <div class="row"><label>ימי משרד בשבוע</label>
@@ -131,12 +131,8 @@
         <div class="field"><input type="number" id="fuelPrice" value="7.3" step="0.01"><span class="unit">₪</span></div></div>
       <div class="row"><label>ביטוח (חובה + מקיף) לשנה</label>
         <div class="field"><input type="number" id="insuranceYear" value="4500"><span class="unit">₪</span></div></div>
-      <div class="row"><label>טיפולים לשנה</label>
-        <div class="field"><input type="number" id="maintenanceYear" value="1800"><span class="unit">₪</span></div></div>
-      <div class="row"><label>צמיגים לשנה</label>
-        <div class="field"><input type="number" id="tiresYear" value="800"><span class="unit">₪</span></div></div>
-      <div class="row"><label>תקלות לשנה</label>
-        <div class="field"><input type="number" id="repairsYear" value="1200"><span class="unit">₪</span></div></div>
+      <div class="row"><label>הוצאות נלוות ובלת״מים</label>
+        <div class="field"><input type="number" id="incidentalsYear" value="3800"><span class="unit">₪</span></div></div>
     </div>
 
     <div class="card">
@@ -144,13 +140,11 @@
       <div class="row hl"><label>מחיר מחירון <span class="badge">מחירון</span><span class="hint">מחיר קניית הרכב</span></label>
         <div class="field"><input type="number" id="listPrice" value="150000"><span class="unit">₪</span></div></div>
       <div class="row"><label>ירידת ערך שנתית<span class="hint">אחוז מהשווי כל שנה (יורד בהדרגה)</span></label>
-        <div class="field"><input type="number" id="depreciationRate" value="12" step="0.5"><span class="unit">%</span></div></div>
+        <div class="field"><input type="number" id="depreciationRate" value="10" step="0.5"><span class="unit">%</span></div></div>
       <div class="row hl"><label>מספר שנים להחזקה <span class="badge">מפתח</span><span class="hint">כמה שנים תחזיק את הרכב לפני מכירה</span></label>
         <div class="field"><input type="number" id="holdYears" value="5"><span class="unit">שנים</span></div></div>
       <div class="row"><label>ריבית מימון שנתית<span class="hint">אם קונים בהלוואה. 0 אם במזומן</span></label>
         <div class="field"><input type="number" id="financeRate" value="0" step="0.1"><span class="unit">%</span></div></div>
-      <div class="row"><label>רכב חברה מתחלף כל<span class="hint">להשוואה בלבד — אין ערך שיורי</span></label>
-        <div class="field"><input type="number" id="companyReplaceYears" value="3"><span class="unit">שנים</span></div></div>
     </div>
 
     <div class="card">
@@ -175,6 +169,8 @@
         <div class="field"><input type="number" id="breakPenalty" value="0"><span class="unit">₪</span></div></div>
       <div class="row"><label>חודשים לפריסת הקנס</label>
         <div class="field"><input type="number" id="penaltyMonths" value="36"><span class="unit">חוד׳</span></div></div>
+      <div class="row"><label>רכב חברה מתחלף כל<span class="hint">להשוואה בלבד — אין ערך שיורי</span></label>
+        <div class="field"><input type="number" id="companyReplaceYears" value="3"><span class="unit">שנים</span></div></div>
     </div>
   </div>
 
@@ -207,8 +203,8 @@
       </div>
 
       <div class="brk">
-        <div class="stat"><span>נסועה שנתית</span><b id="annualKm">—</b></div>
-        <div class="stat"><span>נסועה חודשית</span><b id="monthlyKm">—</b></div>
+        <div class="stat"><span>נסיעה שנתית</span><b id="annualKm">—</b></div>
+        <div class="stat"><span>נסיעה חודשית</span><b id="monthlyKm">—</b></div>
         <div class="stat" id="excessRow"><span>חריגה ממגבלת רכב החברה</span><b id="excessKm">—</b></div>
         <div class="stat"><span>שווי הרכב הפרטי בסוף התקופה</span><b id="residual">—</b></div>
         <div class="stat"><span>ירידת ערך ממוצעת לשנה</span><b id="avgDep">—</b></div>
@@ -220,7 +216,7 @@
       </div>
       <button class="reset" onclick="resetAll()">איפוס לברירת מחדל</button>
       <div class="note">הנתונים נשמרים בדפדפן שלך אוטומטית.</div>
-      <div class="note" id="versionLabel" style="opacity:.7;font-size:11px">גרסה v2</div>
+      <div class="note" id="versionLabel" style="opacity:.7;font-size:11px">גרסה v3</div>
     </div>
 
     <div class="card">
@@ -228,9 +224,7 @@
       <div style="font-size:13px;color:var(--muted);margin-bottom:6px">רכב פרטי</div>
       <div class="stat"><span>דלק</span><b id="pFuel">—</b></div>
       <div class="stat"><span>ביטוח</span><b id="pInsurance">—</b></div>
-      <div class="stat"><span>טיפולים</span><b id="pMaintenance">—</b></div>
-      <div class="stat"><span>צמיגים</span><b id="pTires">—</b></div>
-      <div class="stat"><span>תקלות</span><b id="pRepairs">—</b></div>
+      <div class="stat"><span>הוצאות נלוות ובלת״מים</span><b id="pIncidentals">—</b></div>
       <div class="stat"><span>ירידת ערך</span><b id="pDepreciation">—</b></div>
       <div class="stat"><span>מימון</span><b id="pFinance">—</b></div>
       <div style="font-size:13px;color:var(--muted);margin:10px 0 6px">רכב חברה</div>
@@ -256,7 +250,7 @@
 <script src="./vendor/exceljs.min.js"></script>
 <script>
 const IDS = ["kmEachWay","officeDays","homeDays","workWeeks","privateKm",
-  "fuelKmPerLiter","fuelPrice","insuranceYear","maintenanceYear","tiresYear","repairsYear",
+  "fuelKmPerLiter","fuelPrice","insuranceYear","incidentalsYear",
   "listPrice","depreciationRate","holdYears","financeRate","companyReplaceYears",
   "grossCarDeduction","usageValue","marginalTax","pensionEmployee","pensionEmployer",
   "companyKmLimit","costPerExcessKm","breakPenalty","penaltyMonths"];
@@ -277,8 +271,7 @@ function calc(){
   // ---- רכב פרטי ----
   // עלויות שוטפות (שנתי)
   const fuelYear = fuelKmPerLiter>0 ? (annualKm/fuelKmPerLiter)*fuelPrice : 0;
-  const runningYear = fuelYear + val("insuranceYear") + val("maintenanceYear")
-                    + val("tiresYear") + val("repairsYear");
+  const runningYear = fuelYear + val("insuranceYear") + val("incidentalsYear");
 
   // הון: מחירון, ירידת ערך יורדת, שנות החזקה
   const P = val("listPrice");
@@ -295,8 +288,7 @@ function calc(){
   const privateYearAvg = runningYear + avgDepYear + financeYear;
   const privateMonthly = privateYearAvg/12;
   // פירוט חודשי (ממוצע לאורך תקופת ההחזקה)
-  const pFuel=fuelYear/12, pInsurance=val("insuranceYear")/12, pMaintenance=val("maintenanceYear")/12,
-        pTires=val("tiresYear")/12, pRepairs=val("repairsYear")/12,
+  const pFuel=fuelYear/12, pInsurance=val("insuranceYear")/12, pIncidentals=val("incidentalsYear")/12,
         pDepreciation=avgDepYear/12, pFinance=financeYear/12;
 
   // ---- רכב חברה (מודל הפרשי ברוטו) ----
@@ -331,7 +323,7 @@ function calc(){
   }
 
   return {commuteKm,annualKm,excessKm,
-    pFuel,pInsurance,pMaintenance,pTires,pRepairs,pDepreciation,pFinance,privateMonthly,
+    pFuel,pInsurance,pIncidentals,pDepreciation,pFinance,privateMonthly,
     cUsage,cNetGross,cPensionLoss,cExcess,cPenalty,companyMonthly,
     listPrice:P, residualN, totalDep, avgDepYear, holdYears:N, yearly, breakevenYear};
 }
@@ -371,7 +363,7 @@ function render(){
     return `<tr${cls}><td>${row.year}</td><td>${nis(row.priv)}</td><td>${nis(row.comp)}</td><td class="${dcls}">${dtxt}</td></tr>`;
   }).join("");
 
-  ["pFuel","pInsurance","pMaintenance","pTires","pRepairs","pDepreciation","pFinance",
+  ["pFuel","pInsurance","pIncidentals","pDepreciation","pFinance",
    "cNetGross","cPensionLoss","cUsage","cExcess","cPenalty"].forEach(k=>set(k,nis(r[k])));
 
   const diff = r.companyMonthly - r.privateMonthly;
@@ -387,7 +379,7 @@ function render(){
   save();
 }
 
-const STORE_KEY = "carCalc_v3";
+const STORE_KEY = "carCalc_v4";
 function save(){ const o={}; IDS.forEach(id=>o[id]=document.getElementById(id).value);
   localStorage.setItem(STORE_KEY, JSON.stringify(o)); }
 function load(){ try{ const o=JSON.parse(localStorage.getItem(STORE_KEY)||"{}");
@@ -424,9 +416,7 @@ const XL_INPUT_ROWS = [
   ["צריכת דלק (ק״מ לליטר)","fuelKmPerLiter",null],
   ["מחיר דלק לליטר","fuelPrice",XL_NIS2],
   ["ביטוח לשנה","insuranceYear",XL_NIS],
-  ["טיפולים לשנה","maintenanceYear",XL_NIS],
-  ["צמיגים לשנה","tiresYear",XL_NIS],
-  ["תקלות לשנה","repairsYear",XL_NIS],
+  ["הוצאות נלוות ובלת״מים (לשנה)","incidentalsYear",XL_NIS],
   ["מחיר מחירון (רכב פרטי)","listPrice",XL_NIS],
   ["ירידת ערך שנתית (%)","depreciationRate",null],
   ["מספר שנים להחזקה","holdYears",null],
@@ -507,9 +497,9 @@ function buildWorkbook(data){
   r = xlRow(ws, r, "רכב חברה — עלות שנתית", xlNum(res,"companyMonthly")*12, XL_NIS);
   r += 1;
 
-  r = xlSection(ws, r, "נסועה");
-  r = xlRow(ws, r, "נסועה שנתית", xlNum(res,"annualKm"), XL_KM);
-  r = xlRow(ws, r, "נסועה חודשית", xlNum(res,"annualKm")/12, XL_KM);
+  r = xlSection(ws, r, "נסיעה");
+  r = xlRow(ws, r, "נסיעה שנתית", xlNum(res,"annualKm"), XL_KM);
+  r = xlRow(ws, r, "נסיעה חודשית", xlNum(res,"annualKm")/12, XL_KM);
   r = xlRow(ws, r, "חריגה ממגבלת רכב החברה (שנתי)", xlNum(res,"excessKm"), XL_KM,
             false, xlNum(res,"excessKm")>0 ? BAD_FILL : null);
   r += 1;
@@ -531,9 +521,7 @@ function buildWorkbook(data){
   r = 3;
   [["דלק","pFuel"],
    ["ביטוח","pInsurance"],
-   ["טיפולים","pMaintenance"],
-   ["צמיגים","pTires"],
-   ["תקלות","pRepairs"],
+   ["הוצאות נלוות ובלת״מים","pIncidentals"],
    ["ירידת ערך (ממוצע חודשי)","pDepreciation"],
    ["מימון / ריבית (חודשי)","pFinance"]].forEach(([label,key])=>{
      r = xlRow(wp, r, label, xlNum(res,key), XL_NIS);
@@ -616,7 +604,7 @@ load();
 render();
 
 /* ---- PWA service worker registration + smooth auto-update ---- */
-const APP_VERSION = "v2";
+const APP_VERSION = "v3";
 (function(){ const vl=document.getElementById("versionLabel"); if(vl) vl.textContent="גרסה "+APP_VERSION; })();
 
 function showUpdateToast(){

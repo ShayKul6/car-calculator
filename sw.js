@@ -1,5 +1,5 @@
 /* Service worker for מחשבון רכב חברה מול פרטי — offline-first PWA */
-const VERSION = "v2";
+const VERSION = "v3";
 const CACHE = "car-calc-" + VERSION;
 const ASSETS = [
   "./",
